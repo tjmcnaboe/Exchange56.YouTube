@@ -1,0 +1,302 @@
+@using Exchange56.YouTube.Common.DTOs
+@using Exchange56.YouTube.Common.Interfaces
+@inject IPlaylistService PlaylistService
+@inject NotificationService NotificationService
+@inject DialogService DialogService
+@inject NavigationManager NavigationManager
+
+<div class="playlist-selector-container">
+    <RadzenCard>
+        <RadzenStack Gap="1rem">
+            <div class="selector-header">
+                <h3>My Playlists</h3>
+                <RadzenButton 
+                    Text="Create New"
+                    Icon="add"
+                    Click="@OpenCreatePlaylistDialog"
+                    ButtonStyle="ButtonStyle.Success"
+                    Size="ButtonSize.Small" />
+            </div>
+
+            @if (IsLoading)
+            {
+                <div class="text-center p-4">
+                    <RadzenProgressBar Value="100" ShowValue="false" />
+                    <p class="mt-3">Loading playlists...</p>
+                </div>
+            }
+            else if (!Playlists.Any())
+            {
+                <RadzenAlert AlertStyle="AlertStyle.Info" ShowIcon="true">
+                    <p>No playlists found. Create one to get started!</p>
+                    <RadzenButton 
+                        Text="Create First Playlist"
+                        Click="@OpenCreatePlaylistDialog"
+                        ButtonStyle="ButtonStyle.Primary" />
+                </RadzenAlert>
+            }
+            else
+            {
+                <div class="playlists-grid">
+                    @foreach (var playlist in Playlists)
+                    {
+                        <div class="playlist-item" @onclick="@(() => OnPlaylistSelected(playlist))">
+                            <div class="playlist-card">
+                                <div class="playlist-card-header">
+                                    <h5>@playlist.Title</h5>
+                                    <RadzenBadge BadgeStyle="BadgeStyle.Secondary" Class="video-count">
+                                        @playlist.VideoCount 🎥
+                                    </RadzenBadge>
+                                </div>
+                                <div class="playlist-card-body">
+                                    @if (!string.IsNullOrEmpty(playlist.Description))
+                                    {
+                                        <p class="description">@playlist.Description.Substring(0, Math.Min(100, playlist.Description.Length))...</p>
+                                    }
+                                    <p class="metadata">
+                                        <small class="text-muted">Created: @playlist.CreatedAt.ToString("MMM d, yyyy")</small>
+                                    </p>
+                                </div>
+                                <div class="playlist-card-footer">
+                                    <RadzenStack Orientation="Orientation.Horizontal" Gap="0.25rem">
+                                        <RadzenButton 
+                                            Text="Open"
+                                            Click="@((MouseEventArgs e) => OnPlaylistSelected(playlist))"
+                                            ButtonStyle="ButtonStyle.Primary"
+                                            Size="ButtonSize.Small"
+                                            Class="flex-grow-1" />
+                                        <RadzenButton 
+                                            Icon="download"
+                                            Title="Import videos"
+                                            Click="@((MouseEventArgs e) => OpenImportDialog(playlist))"
+                                            ButtonStyle="ButtonStyle.Success"
+                                            Size="ButtonSize.Small" />
+                                        <RadzenButton 
+                                            Icon="edit"
+                                            Title="Edit"
+                                            Click="@((MouseEventArgs e) => OpenEditDialog(playlist))"
+                                            ButtonStyle="ButtonStyle.Info"
+                                            Size="ButtonSize.Small" />
+                                        <RadzenButton 
+                                            Icon="delete"
+                                            Title="Delete"
+                                            Click="@((MouseEventArgs e) => DeletePlaylist(playlist))"
+                                            ButtonStyle="ButtonStyle.Danger"
+                                            Size="ButtonSize.Small" />
+                                    </RadzenStack>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </RadzenStack>
+    </RadzenCard>
+</div>
+
+@code {
+    private List<PlaylistDto> Playlists = new();
+    private bool IsLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadPlaylists();
+    }
+
+    private async Task LoadPlaylists()
+    {
+        try
+        {
+            IsLoading = true;
+            Playlists = await PlaylistService.GetAllPlaylistsAsync();
+        }
+        catch (Exception ex)
+        {
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Error,
+                Summary = "Error",
+                Detail = $"Failed to load playlists: {ex.Message}",
+                Duration = 4000
+            });
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    private async Task OpenCreatePlaylistDialog()
+    {
+        var dialogOptions = new DialogOptions { Width = "600px", Height = "auto" };
+        var result = await DialogService.OpenAsync<PlaylistDialog>(
+            "Create New Playlist",
+            null,
+            dialogOptions);
+
+        if (result != null)
+        {
+            var newPlaylist = result as PlaylistDto;
+            if (newPlaylist != null)
+            {
+                NotificationService.Notify(new NotificationMessage
+                {
+                    Severity = NotificationSeverity.Success,
+                    Summary = "Success",
+                    Detail = $"Playlist '{newPlaylist.Title}' created",
+                    Duration = 3000
+                });
+                await LoadPlaylists();
+                NavigationManager.NavigateTo($"/playlist/{newPlaylist.Id}");
+            }
+        }
+    }
+
+    private async Task OpenImportDialog(PlaylistDto playlist)
+    {
+        var dialogOptions = new DialogOptions { Width = "600px", Height = "auto" };
+        var result = await DialogService.OpenAsync<PlaylistImportDialog>(
+            "Import Videos",
+            new Dictionary<string, object> { { "TargetPlaylistId", playlist.Id } },
+            dialogOptions);
+
+        if (result != null)
+        {
+            await LoadPlaylists();
+        }
+    }
+
+    private async Task OpenEditDialog(PlaylistDto playlist)
+    {
+        NotificationService.Notify(new NotificationMessage
+        {
+            Severity = NotificationSeverity.Info,
+            Summary = "Coming Soon",
+            Detail = "Playlist editing will be implemented soon",
+            Duration = 3000
+        });
+    }
+
+    private async Task DeletePlaylist(PlaylistDto playlist)
+    {
+        var confirmed = await DialogService.Confirm(
+            $"Are you sure you want to delete '{playlist.Title}'? This action cannot be undone.",
+            "Delete Playlist",
+            new ConfirmOptions { OkButtonText = "Delete", CancelButtonText = "Cancel" });
+
+        if (confirmed.GetValueOrDefault())
+        {
+            try
+            {
+                await PlaylistService.DeletePlaylistAsync(playlist.Id);
+                NotificationService.Notify(new NotificationMessage
+                {
+                    Severity = NotificationSeverity.Success,
+                    Summary = "Success",
+                    Detail = $"Playlist '{playlist.Title}' deleted",
+                    Duration = 3000
+                });
+                await LoadPlaylists();
+            }
+            catch (Exception ex)
+            {
+                NotificationService.Notify(new NotificationMessage
+                {
+                    Severity = NotificationSeverity.Error,
+                    Summary = "Error",
+                    Detail = $"Failed to delete playlist: {ex.Message}",
+                    Duration = 4000
+                });
+            }
+        }
+    }
+
+    private async Task OnPlaylistSelected(PlaylistDto playlist)
+    {
+        NavigationManager.NavigateTo($"/playlist/{playlist.Id}");
+    }
+}
+
+<style>
+.playlist-selector-container {
+    padding: 1rem;
+}
+
+.selector-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.selector-header h3 {
+    margin: 0;
+}
+
+.playlists-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+}
+
+.playlist-item {
+    cursor: pointer;
+}
+
+.playlist-card {
+    border: 1px solid #dee2e6;
+    border-radius: 0.5rem;
+    padding: 1.5rem;
+    transition: all 0.3s ease;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.playlist-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    border-color: #007bff;
+}
+
+.playlist-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+}
+
+.playlist-card-header h5 {
+    margin: 0;
+    flex: 1;
+    word-break: break-word;
+}
+
+.video-count {
+    white-space: nowrap;
+}
+
+.playlist-card-body {
+    flex: 1;
+    margin-bottom: 1rem;
+}
+
+.description {
+    margin: 0.5rem 0;
+    font-size: 0.9rem;
+    color: #6c757d;
+}
+
+.metadata {
+    margin: 0.5rem 0;
+    font-size: 0.85rem;
+}
+
+.playlist-card-footer {
+    margin-top: 1rem;
+    border-top: 1px solid #dee2e6;
+    padding-top: 1rem;
+}
+
+.flex-grow-1 {
+    flex: 1;
+}
+</style>

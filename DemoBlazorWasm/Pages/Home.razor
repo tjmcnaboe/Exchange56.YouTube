@@ -1,0 +1,101 @@
+﻿@page "/"
+
+<PageTitle>Home - YouTube Recommendations</PageTitle>
+
+<div class="page-content">
+    <h1>YouTube Recommendations Viewer</h1>
+
+    <p class="lead">Welcome to the read-only YouTube Recommendations viewer.</p>
+
+    <div class="intro-section">
+        <h2>Getting Started</h2>
+        <p>This is a read-only client-side Blazor WebAssembly application that displays YouTube video playlists and recommendations.</p>
+
+        <div class="features">
+            <h3>Features:</h3>
+            <ul>
+                <li>Browse and view your playlists</li>
+                <li>Watch embedded YouTube videos</li>
+                <li>View video metadata (rating, topics, notes)</li>
+                <li>Filter videos by topic</li>
+                <li>Search videos by title or notes</li>
+            </ul>
+        </div>
+
+        <div class="cta-section">
+            <h3>Ready to explore?</h3>
+            <p>
+                <RadzenButton Text="Browse Playlists" 
+                             Click="@(() => NavigationManager.NavigateTo("/playlists"))"
+                             ButtonStyle="ButtonStyle.Primary"
+                             Size="ButtonSize.Large" />
+            </p>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Inject]
+    private NavigationManager NavigationManager { get; set; } = default!;
+}
+
+<style>
+.page-content {
+    padding: 2rem;
+}
+
+.lead {
+    font-size: 1.2rem;
+    color: #666;
+    margin-bottom: 2rem;
+}
+
+.intro-section {
+    background-color: #f8f9fa;
+    border-radius: 0.5rem;
+    padding: 2rem;
+    margin-bottom: 2rem;
+}
+
+.features {
+    margin: 2rem 0;
+}
+
+.features h3 {
+    margin-bottom: 1rem;
+}
+
+.features ul {
+    list-style-type: none;
+    padding-left: 0;
+}
+
+.features li {
+    padding: 0.5rem 0;
+    padding-left: 1.5rem;
+    position: relative;
+}
+
+.features li:before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    color: #28a745;
+    font-weight: bold;
+}
+
+.cta-section {
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid #dee2e6;
+}
+
+.cta-section h3 {
+    margin-bottom: 1rem;
+}
+
+.cta-section p {
+    margin: 0;
+}
+</style>
+

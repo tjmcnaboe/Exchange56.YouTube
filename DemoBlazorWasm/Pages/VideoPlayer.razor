@@ -1,0 +1,15 @@
+﻿@page "/Videoplayer/{PlaylistId}/{VideoId}"
+
+<h3>VideoPlayer</h3>
+
+<VideoPlayerComponent PlaylistId="@PlaylistId"
+                      VideoId="@VideoId"
+                      AutoPlay="false" />
+
+@code {
+    [Parameter]
+    public string PlaylistId { get; set; } = string.Empty;
+
+    [Parameter]
+    public string VideoId { get; set; } = string.Empty;
+}

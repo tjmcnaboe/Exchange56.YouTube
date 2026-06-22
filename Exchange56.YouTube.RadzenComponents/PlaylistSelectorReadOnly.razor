@@ -1,0 +1,188 @@
+@using Exchange56.YouTube.Common.DTOs
+@using Exchange56.YouTube.Common.Interfaces
+@inject IPlaylistServiceReadOnly PlaylistService
+@inject NotificationService NotificationService
+@inject NavigationManager NavigationManager
+
+<div class="playlist-selector-container">
+    <RadzenCard>
+        <RadzenStack Gap="1rem">
+            <div class="selector-header">
+                <h3>My Playlists</h3>
+            </div>
+
+            @if (IsLoading)
+            {
+                <div class="text-center p-4">
+                    <RadzenProgressBar Value="100" ShowValue="false" />
+                    <p class="mt-3">Loading playlists...</p>
+                </div>
+            }
+            else if (!Playlists.Any())
+            {
+                <RadzenAlert AlertStyle="AlertStyle.Info" ShowIcon="true">
+                    <p>No playlists available.</p>
+                </RadzenAlert>
+            }
+            else
+            {
+                <div class="playlists-grid">
+                    @foreach (var playlist in Playlists)
+                    {
+                        <div class="playlist-item" @onclick="@(() => OnPlaylistSelected(playlist))">
+                            <div class="playlist-card">
+                                <div class="playlist-card-header">
+                                    <h5>@playlist.Title</h5>
+                                    <RadzenBadge BadgeStyle="BadgeStyle.Secondary" Class="video-count">
+                                        @playlist.VideoCount 🎥
+                                    </RadzenBadge>
+                                </div>
+                                <div class="playlist-card-body">
+                                    @if (!string.IsNullOrEmpty(playlist.Description))
+                                    {
+                                        <p class="description">@playlist.Description.Substring(0, Math.Min(100, playlist.Description.Length))...</p>
+                                    }
+                                    <p class="metadata">
+                                        <small class="text-muted">Created: @playlist.CreatedAt.ToString("MMM d, yyyy")</small>
+                                    </p>
+                                </div>
+                                <div class="playlist-card-footer">
+                                    <RadzenStack Orientation="Orientation.Horizontal" Gap="0.25rem">
+                                        <RadzenButton 
+                                            Text="View"
+                                            Click="@((MouseEventArgs e) => OnPlaylistSelected(playlist))"
+                                            ButtonStyle="ButtonStyle.Primary"
+                                            Size="ButtonSize.Small"
+                                            Class="flex-grow-1" />
+                                    </RadzenStack>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </RadzenStack>
+    </RadzenCard>
+</div>
+
+@code {
+    private List<PlaylistDto> Playlists = new();
+    private bool IsLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadPlaylists();
+    }
+
+    private async Task LoadPlaylists()
+    {
+        try
+        {
+            IsLoading = true;
+            Playlists = await PlaylistService.GetAllPlaylistsAsync();
+        }
+        catch (Exception ex)
+        {
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Error,
+                Summary = "Error",
+                Detail = $"Failed to load playlists: {ex.Message}",
+                Duration = 4000
+            });
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    private void OnPlaylistSelected(PlaylistDto playlist)
+    {
+        NavigationManager.NavigateTo($"/playlistviewer/{playlist.Id}");
+    }
+}
+
+<style>
+.playlist-selector-container {
+    padding: 1rem;
+}
+
+.selector-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.selector-header h3 {
+    margin: 0;
+}
+
+.playlists-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+}
+
+.playlist-item {
+    cursor: pointer;
+}
+
+.playlist-card {
+    border: 1px solid #dee2e6;
+    border-radius: 0.5rem;
+    padding: 1.5rem;
+    transition: all 0.3s ease;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.playlist-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    border-color: #007bff;
+}
+
+.playlist-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+}
+
+.playlist-card-header h5 {
+    margin: 0;
+    flex: 1;
+    word-break: break-word;
+}
+
+.video-count {
+    white-space: nowrap;
+}
+
+.playlist-card-body {
+    flex: 1;
+    margin-bottom: 1rem;
+}
+
+.description {
+    margin: 0.5rem 0;
+    font-size: 0.9rem;
+    color: #6c757d;
+}
+
+.metadata {
+    margin: 0.5rem 0;
+    font-size: 0.85rem;
+}
+
+.playlist-card-footer {
+    margin-top: 1rem;
+    border-top: 1px solid #dee2e6;
+    padding-top: 1rem;
+}
+
+.flex-grow-1 {
+    flex: 1;
+}
+</style>

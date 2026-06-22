@@ -1,0 +1,9 @@
+<Solution>
+  <Project Path="DemoApi/DemoApi.csproj" />
+  <Project Path="DemoBlazor/DemoBlazor.csproj" />
+  <Project Path="DemoBlazorWasm/DemoBlazorWasm.csproj" Id="0d326a7e-da4d-4ec9-89ea-3055904a1705" />
+  <Project Path="Exchange56.YouTube.Common/Exchange56.YouTube.Common.csproj" />
+  <Project Path="Exchange56.YouTube.Core/Exchange56.YouTube.Core.csproj" />
+  <Project Path="Exchange56.YouTube.Endpoints/Exchange56.YouTube.Endpoints.csproj" />
+  <Project Path="Exchange56.YouTube.RadzenComponents/Exchange56.YouTube.RadzenComponents.csproj" />
+</Solution>

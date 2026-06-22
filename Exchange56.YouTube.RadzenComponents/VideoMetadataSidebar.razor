@@ -1,0 +1,63 @@
+@using Exchange56.YouTube.Common.DTOs
+
+<RadzenCard Class="video-metadata-card">
+    @if (Video != null)
+    {
+        <div class="metadata-section">
+            <h4>@Video.Title</h4>
+
+            <div class="metadata-item mt-3">
+                <label>Duration</label>
+                <p>⏱️ @Video.DurationMinutes minutes</p>
+            </div>
+
+            <div class="metadata-item">
+                <label>Your Rating</label>
+                <div class="rating-display">
+                    <RadzenRating @bind-Value="Video.MyRating" ReadOnly="@ReadOnly" />
+                    <span class="ms-2">@Video.MyRating / 5.0</span>
+                </div>
+            </div>
+
+            @if (Video.Topics?.Length > 0)
+            {
+                <div class="metadata-item">
+                    <label>Topics</label>
+                    <div class="topics-list">
+                        @foreach (var topic in Video.Topics)
+                        {
+                            <RadzenBadge BadgeStyle="BadgeStyle.Light" Class="topic-badge">
+                                @topic
+                            </RadzenBadge>
+                        }
+                    </div>
+                </div>
+            }
+
+            @if (!string.IsNullOrEmpty(Video.CuratorNotes))
+            {
+                <div class="metadata-item">
+                    <label>Curator Notes</label>
+                    <p class="notes-text">@Video.CuratorNotes</p>
+                </div>
+            }
+
+            <div class="metadata-item">
+                <label>Added</label>
+                <p>@Video.DateAdded.ToString("g")</p>
+            </div>
+        </div>
+    }
+    else
+    {
+        <p class="text-muted">No video selected</p>
+    }
+</RadzenCard>
+
+@code {
+    [Parameter]
+    public VideoDto? Video { get; set; }
+
+    [Parameter]
+    public bool ReadOnly { get; set; }
+}

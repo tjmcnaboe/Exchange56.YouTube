@@ -1,0 +1,13 @@
+@page "/video-recommendations"
+@using Exchange56.YouTube.Common.Interfaces
+@using Exchange56.YouTube.RadzenComponents
+@inject IPlaylistService PlaylistService
+@inject NotificationService NotificationService
+@inject DialogService DialogService
+
+<PageTitle>YouTube Video Recommendations</PageTitle>
+
+<div class="container-fluid py-4">
+    <h1 class="mb-4">📺 YouTube Video Recommendations</h1>
+    <PlaylistSelector />
+</div>

@@ -1,0 +1,156 @@
+@using Exchange56.YouTube.Common.DTOs
+@using Exchange56.YouTube.Common.Interfaces
+@inject IPlaylistService PlaylistService
+@inject NotificationService NotificationService
+@inject DialogService DialogService
+
+<RadzenStack Gap="1rem" Class="p-4">
+    <div class="playlist-header">
+        <h3>Create New Playlist</h3>
+        <p class="text-muted">Create a new playlist to organize your video recommendations</p>
+    </div>
+
+    @if (!IsCreating)
+    {
+        <RadzenStack Gap="1rem">
+            <div class="form-group">
+                <RadzenLabel Text="Playlist Name *" />
+                <RadzenTextBox 
+                    @bind-Value="Title"
+                    Placeholder="Enter playlist name"
+                    Class="w-100"
+                    Disabled="@IsCreating" />
+                @if (!string.IsNullOrEmpty(TitleError))
+                {
+                    <small class="text-danger d-block mt-1">@TitleError</small>
+                }
+                <small class="text-muted d-block mt-2">
+                    Choose a descriptive name for your playlist
+                </small>
+            </div>
+
+            <div class="form-group">
+                <RadzenLabel Text="Description" />
+                <RadzenTextArea 
+                    @bind-Value="Description"
+                    Placeholder="What is this playlist about?"
+                    Class="w-100"
+                    Rows="3"
+                    Disabled="@IsCreating" />
+                <small class="text-muted d-block mt-2">
+                    Optional: Add details about the playlist's purpose or topic
+                </small>
+            </div>
+
+            @if (!string.IsNullOrEmpty(ErrorMessage))
+            {
+                <RadzenAlert AlertStyle="AlertStyle.Danger" ShowIcon="true" Class="mb-3">
+                    @ErrorMessage
+                </RadzenAlert>
+            }
+
+            <RadzenStack Orientation="Orientation.Horizontal" Gap="0.5rem" JustifyContent="JustifyContent.End">
+                <RadzenButton 
+                    Text="Cancel"
+                    Click="@Cancel"
+                    ButtonStyle="ButtonStyle.Secondary" />
+                <RadzenButton 
+                    Text="Create Playlist"
+                    Click="@Create"
+                    ButtonStyle="ButtonStyle.Primary"
+                    Disabled="@(string.IsNullOrWhiteSpace(Title) || IsCreating)" />
+            </RadzenStack>
+        </RadzenStack>
+    }
+    else
+    {
+        <RadzenStack Gap="1rem" AlignItems="AlignItems.Center">
+            <RadzenProgressBar Value="100" ShowValue="false" />
+            <p class="text-center">Creating playlist...</p>
+        </RadzenStack>
+    }
+</RadzenStack>
+
+@code {
+    private string Title = string.Empty;
+    private string Description = string.Empty;
+    private bool IsCreating = false;
+    private string? ErrorMessage;
+    private string? TitleError;
+
+    private async Task Create()
+    {
+        TitleError = null;
+        ErrorMessage = null;
+
+        if (string.IsNullOrWhiteSpace(Title))
+        {
+            TitleError = "Playlist name is required";
+            return;
+        }
+
+        try
+        {
+            IsCreating = true;
+
+            var request = new CreatePlaylistRequest
+            {
+                Title = Title.Trim(),
+                Description = Description?.Trim() ?? string.Empty
+            };
+
+            var newPlaylist = await PlaylistService.CreatePlaylistAsync(request);
+
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Success,
+                Summary = "Success",
+                Detail = $"Playlist '{newPlaylist.Title}' created successfully",
+                Duration = 3000
+            });
+
+            DialogService.Close(newPlaylist);
+        }
+        catch (InvalidOperationException ex)
+        {
+            ErrorMessage = ex.Message;
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Error,
+                Summary = "Error",
+                Detail = ex.Message,
+                Duration = 4000
+            });
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Error creating playlist: {ex.Message}";
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Error,
+                Summary = "Error",
+                Detail = ErrorMessage,
+                Duration = 4000
+            });
+        }
+        finally
+        {
+            IsCreating = false;
+        }
+    }
+
+    private void Cancel()
+    {
+        DialogService.Close(null);
+    }
+}
+
+<style>
+.playlist-header h3 {
+    margin-bottom: 0.5rem;
+}
+
+.form-group small {
+    display: block;
+}
+</style>

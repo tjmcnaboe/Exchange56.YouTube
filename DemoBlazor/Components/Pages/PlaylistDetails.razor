@@ -1,0 +1,37 @@
+@page "/playlist/{PlaylistId}"
+@using Exchange56.YouTube.RadzenComponents
+@using Radzen
+@using Radzen.Blazor
+@inject NavigationManager NavigationManager
+
+<PageTitle>Playlist Details</PageTitle>
+
+<div class="container-fluid py-4">
+    <div class="mb-4">
+        <RadzenButton 
+            Text="← Back to Playlists"
+            Click="@BackToPlaylists"
+            ButtonStyle="ButtonStyle.Secondary"
+            Icon="arrow_back" />
+    </div>
+    @if (!string.IsNullOrEmpty(PlaylistId))
+    {
+        <YouTubeRecommendationViewer @key="PlaylistId" PlaylistId="@PlaylistId" />
+    }
+    else
+    {
+        <RadzenAlert AlertStyle="AlertStyle.Warning" ShowIcon="true">
+            <p>No playlist selected. Please go back and select a playlist.</p>
+        </RadzenAlert>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public string? PlaylistId { get; set; }
+
+    private void BackToPlaylists()
+    {
+        NavigationManager.NavigateTo("/video-recommendations");
+    }
+}

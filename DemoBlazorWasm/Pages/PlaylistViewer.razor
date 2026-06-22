@@ -1,0 +1,24 @@
+﻿@page "/playlistviewer/{PlaylistId}"
+@using Exchange56.YouTube.Common.DTOs
+@inject NavigationManager NavigationManager
+
+<div class="page">
+    <PageTitle>Playlist - YouTube Recommendations</PageTitle>
+
+    <h1>Playlist Details</h1>
+
+    <VideoPlaylistListComponent PlaylistId="@PlaylistId"
+                                   ShowFilters="false"
+                                   NumberingMode="Descending"
+                                   OnVideoSelected="@HandleVideoSelection" />
+</div>
+
+@code {
+    [Parameter]
+    public string PlaylistId { get; set; } = string.Empty;
+
+    private void HandleVideoSelection(VideoDto video)
+    {
+        NavigationManager.NavigateTo($"/videoplayer/{PlaylistId}/{video.VideoId}");
+    }
+}

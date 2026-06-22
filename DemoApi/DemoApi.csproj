@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>3d65afec-6ac7-4450-9cdf-4ebeab6e5035</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.9" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Exchange56.YouTube.Common\Exchange56.YouTube.Common.csproj" />
+    <ProjectReference Include="..\Exchange56.YouTube.Core\Exchange56.YouTube.Core.csproj" />
+    <ProjectReference Include="..\Exchange56.YouTube.Endpoints\Exchange56.YouTube.Endpoints.csproj" />
+  </ItemGroup>
+
+</Project>

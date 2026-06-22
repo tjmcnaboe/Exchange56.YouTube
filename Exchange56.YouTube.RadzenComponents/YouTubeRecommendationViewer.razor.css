@@ -1,0 +1,386 @@
+.yt-recommendation-container {
+    padding: 1rem;
+}
+
+/* YouTube Player Styling */
+.player-wrapper {
+    position: relative;
+    width: 100%;
+    padding-bottom: 56.25%; /* 16:9 aspect ratio */
+    height: 0;
+    overflow: hidden;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    background: #f0f0f0;
+    margin-bottom: 1rem;
+}
+
+.youtube-player {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+.no-video-placeholder {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    font-size: 1.25rem;
+    border-radius: 8px;
+}
+
+/* Recommendation Card Styling */
+.recommendation-card {
+    background: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.recommendation-card h3 {
+    margin: 0 0 1rem 0;
+    font-size: 1.25rem;
+    color: #333;
+}
+
+.video-duration {
+    color: #666;
+    font-size: 0.9rem;
+    margin: 0.5rem 0 0 0;
+}
+
+/* Sections */
+.rating-section,
+.difficulty-section,
+.topics-section,
+.notes-section,
+.learnings-section,
+.watched-section {
+    margin: 1.5rem 0;
+    padding: 0.75rem;
+    background: #f9f9f9;
+    border-radius: 4px;
+}
+
+.rating-section label,
+.difficulty-section label,
+.topics-section label,
+.notes-section label,
+.learnings-section label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: #333;
+}
+
+.rating-value {
+    display: block;
+    margin-top: 0.5rem;
+    font-weight: 600;
+    color: #667eea;
+}
+
+/* Topics */
+.topic-tags,
+.topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.topic-badge,
+.topic-badge-small {
+    font-size: 0.85rem;
+    padding: 0.25rem 0.75rem;
+}
+
+.more-topics {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    background: #e0e0e0;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    color: #666;
+}
+
+/* Notes */
+.notes-textarea {
+    font-family: inherit;
+    font-size: 0.9rem;
+    padding: 0.5rem;
+}
+
+.notes-preview {
+    font-size: 0.9rem;
+    color: #666;
+    margin: 0.5rem 0 0 0;
+}
+
+.notes-text {
+    color: #555;
+    font-style: italic;
+    line-height: 1.6;
+    white-space: pre-wrap;
+}
+
+/* Learnings */
+.learnings-list {
+    list-style: none;
+    padding: 0;
+    margin: 0.5rem 0 0 0;
+}
+
+.learnings-list li {
+    padding: 0.5rem 0 0.5rem 1.5rem;
+    position: relative;
+    color: #555;
+    line-height: 1.5;
+}
+
+.learnings-list li:before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    color: #4caf50;
+    font-weight: bold;
+}
+
+/* Difficulty Badges */
+.difficulty-beginner {
+    background-color: #4caf50 !important;
+    color: white !important;
+}
+
+.difficulty-intermediate {
+    background-color: #ff9800 !important;
+    color: white !important;
+}
+
+.difficulty-advanced {
+    background-color: #f44336 !important;
+    color: white !important;
+}
+
+/* Watched Badge */
+.watched-badge {
+    background-color: #4caf50 !important;
+    color: white !important;
+}
+
+/* Action Buttons */
+.action-buttons {
+    display: flex;
+    gap: 0.75rem;
+}
+
+.action-buttons .rz-button {
+    flex: 1;
+}
+
+.w-100 {
+    width: 100%;
+}
+
+.mt-3 {
+    margin-top: 1rem;
+}
+
+.mb-4 {
+    margin-bottom: 1.5rem;
+}
+
+.ms-2 {
+    margin-left: 0.5rem;
+}
+
+/* Video Grid */
+.video-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.video-card {
+    background: white;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.video-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.video-card.selected {
+    border-color: #667eea;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+}
+
+.card-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.card-header h5 {
+    margin: 0;
+    font-size: 1rem;
+    flex: 1;
+    line-height: 1.4;
+}
+
+.card-body {
+    padding: 1rem;
+}
+
+.card-body .rating {
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+    color: #667eea;
+}
+
+.card-body .duration {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    color: #666;
+    margin-bottom: 0.75rem;
+}
+
+.card-body .topics {
+    margin-bottom: 0.75rem;
+}
+
+/* Filter Card */
+.filter-card {
+    background: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 1.5rem;
+}
+
+.filter-card h5 {
+    margin: 0 0 1rem 0;
+    color: #333;
+}
+
+/* Metadata Card */
+.video-metadata-card {
+    background: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 1.5rem;
+}
+
+.video-metadata-card h4 {
+    margin: 0 0 1rem 0;
+    color: #333;
+}
+
+.metadata-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.metadata-item {
+    padding: 0.75rem;
+    background: #f9f9f9;
+    border-radius: 4px;
+    border-left: 4px solid #667eea;
+}
+
+.metadata-item label {
+    display: block;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.metadata-item p {
+    margin: 0;
+    color: #555;
+}
+
+.rating-display {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.topics-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .video-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .card-header {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .action-buttons {
+        flex-direction: column;
+    }
+
+    .player-wrapper {
+        margin-bottom: 1rem;
+    }
+}
+
+/* Utility Classes */
+.d-flex {
+    display: flex;
+}
+
+.align-items-end {
+    align-items: flex-end;
+}
+
+.text-center {
+    text-align: center;
+}
+
+.text-end {
+    text-align: end;
+}
+
+.text-muted {
+    color: #999;
+}
+
+.small {
+    font-size: 0.85rem;
+}
+
+.p-4 {
+    padding: 1.5rem;
+}

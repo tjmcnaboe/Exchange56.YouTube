@@ -1,0 +1,14 @@
+@page "/playlist/{PlaylistId}"
+
+<div class="page">
+    <PageTitle>Playlist - YouTube Recommendations</PageTitle>
+
+    <h1>Playlist Details</h1>
+
+    <YouTubeRecommendationViewerReadOnly PlaylistId="@PlaylistId" />
+</div>
+
+@code {
+    [Parameter]
+    public string PlaylistId { get; set; } = string.Empty;
+}

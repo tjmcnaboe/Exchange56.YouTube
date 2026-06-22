@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+    <UserSecretsId>1068bdae-056a-4f99-a0aa-9582295bcb51</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Radzen.Blazor" Version="10.4.9" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Exchange56.YouTube.Common\Exchange56.YouTube.Common.csproj" />
+    <ProjectReference Include="..\Exchange56.YouTube.Core\Exchange56.YouTube.Core.csproj" />
+    <ProjectReference Include="..\Exchange56.YouTube.RadzenComponents\Exchange56.YouTube.RadzenComponents.csproj" />
+  </ItemGroup>
+
+</Project>

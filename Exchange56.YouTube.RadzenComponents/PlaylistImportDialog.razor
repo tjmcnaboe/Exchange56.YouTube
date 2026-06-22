@@ -1,0 +1,306 @@
+@using Exchange56.YouTube.Common.DTOs
+@using Exchange56.YouTube.Common.Interfaces
+@inject IPlaylistImportService PlaylistImportService
+@inject IPlaylistService PlaylistService
+@inject NotificationService NotificationService
+@inject DialogService DialogService
+
+<RadzenStack Gap="1rem" Class="p-4">
+        <div class="import-header">
+            <h3>Import YouTube Playlist</h3>
+            <p class="text-muted">Import videos from a YouTube playlist into your collection</p>
+        </div>
+
+        @if (!IsImporting)
+        {
+            <RadzenStack Gap="1rem">
+                <div class="form-group">
+                    <RadzenLabel Text="YouTube Playlist URL or ID" />
+                    <RadzenTextBox 
+                        @bind-Value="PlaylistUrl"
+                        Placeholder="e.g., https://www.youtube.com/playlist?list=PLxxxxx or PLxxxxx"
+                        Class="w-100"
+                        Disabled="@IsImporting" />
+                    <small class="text-muted d-block mt-2">
+                        You can paste either the full YouTube playlist URL or just the playlist ID (starts with PL or OLAK)
+                    </small>
+                </div>
+
+                @if (!string.IsNullOrEmpty(PlaylistMetadata?.Title))
+                {
+                    <RadzenCard Class="playlist-preview bg-light">
+                        <RadzenStack Gap="0.5rem">
+                            <div>
+                                <strong>Playlist:</strong> @PlaylistMetadata.Title
+                            </div>
+                            <div>
+                                <strong>Videos:</strong> @PlaylistMetadata.ItemCount
+                            </div>
+                            @if (!string.IsNullOrEmpty(PlaylistMetadata.Description))
+                            {
+                                <div>
+                                    <strong>Description:</strong> 
+                                    <span class="text-muted">@PlaylistMetadata.Description.Substring(0, Math.Min(100, PlaylistMetadata.Description.Length))...</span>
+                                </div>
+                            }
+                        </RadzenStack>
+                    </RadzenCard>
+
+                    <!-- Only show playlist creation option if NOT already in a playlist context -->
+                    @if (string.IsNullOrEmpty(TargetPlaylistId))
+                    {
+                        <div class="form-group">
+                            <RadzenCheckBox @bind-Value="CreateNewPlaylist" Name="CreateNewPlaylist" />
+                            <label for="CreateNewPlaylist" class="ms-2">Create new playlist from this YouTube playlist</label>
+                            <small class="text-muted d-block mt-1">
+                                If checked, a new playlist will be created using the YouTube playlist information
+                            </small>
+                        </div>
+
+                        @if (CreateNewPlaylist)
+                        {
+                            <RadzenCard Class="bg-info bg-opacity-10 border-info">
+                                <RadzenStack Gap="1rem">
+                                    <div class="form-group">
+                                        <RadzenLabel Text="New Playlist Name *" />
+                                        <RadzenTextBox 
+                                            @bind-Value="NewPlaylistName"
+                                            Placeholder="Leave empty to use YouTube playlist title"
+                                            Class="w-100" />
+                                        <small class="text-muted d-block mt-1">
+                                            Leave empty to use: <strong>@PlaylistMetadata.Title</strong>
+                                        </small>
+                                    </div>
+                                </RadzenStack>
+                            </RadzenCard>
+                        }
+                    }
+                }
+
+                @if (!string.IsNullOrEmpty(ValidationError))
+                {
+                    <RadzenAlert AlertStyle="AlertStyle.Danger" ShowIcon="true" Class="mb-3">
+                        @ValidationError
+                    </RadzenAlert>
+                }
+
+                <RadzenStack Orientation="Orientation.Horizontal" Gap="0.5rem" JustifyContent="JustifyContent.End">
+                    <RadzenButton 
+                        Text="Validate"
+                        Click="@ValidatePlaylist"
+                        ButtonStyle="ButtonStyle.Secondary"
+                        Disabled="@(string.IsNullOrEmpty(PlaylistUrl) || IsValidating)" />
+                    <RadzenButton 
+                        Text="Cancel"
+                        Click="@CancelImport"
+                        ButtonStyle="ButtonStyle.Secondary" />
+                    <RadzenButton 
+                        Text="Import"
+                        Click="@ExecuteImport"
+                        ButtonStyle="ButtonStyle.Primary"
+                        Disabled="@(!IsPlaylistValid || IsImporting)" />
+                </RadzenStack>
+            </RadzenStack>
+        }
+        else
+        {
+            <RadzenStack Gap="1rem" AlignItems="AlignItems.Center">
+                <RadzenProgressBar Value="ImportProgress" ShowValue="true" />
+                <p class="text-center">
+                    @if (ImportProgress < 100)
+                    {
+                        <span>@ImportStatus</span>
+                    }
+                    else
+                    {
+                        <span>Processing completed...</span>
+                    }
+                </p>
+            </RadzenStack>
+        }
+    </RadzenStack>
+
+@code {
+    [Parameter]
+    public string TargetPlaylistId { get; set; } = string.Empty;
+
+    private string PlaylistUrl = string.Empty;
+    private PlaylistMetadata? PlaylistMetadata;
+    private string? ValidationError;
+    private bool IsPlaylistValid = false;
+    private bool IsValidating = false;
+    private bool IsImporting = false;
+    private int ImportProgress = 0;
+    private string ImportStatus = string.Empty;
+
+    private bool CreateNewPlaylist = false;
+    private string NewPlaylistName = string.Empty;
+
+    private async Task ValidatePlaylist()
+    {
+        if (string.IsNullOrEmpty(PlaylistUrl))
+        {
+            ValidationError = "Please enter a YouTube playlist URL or ID";
+            return;
+        }
+
+        try
+        {
+            IsValidating = true;
+            ValidationError = null;
+            IsPlaylistValid = false;
+
+            var isValid = await PlaylistImportService.ValidatePlaylistAsync(PlaylistUrl);
+            if (!isValid)
+            {
+                ValidationError = "The playlist URL or ID is invalid or not accessible. Please check and try again.";
+                return;
+            }
+
+            PlaylistMetadata = await PlaylistImportService.GetPlaylistMetadataAsync(PlaylistUrl);
+            IsPlaylistValid = true;
+            ValidationError = null;
+
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Success,
+                Summary = "Valid Playlist",
+                Detail = $"Found {PlaylistMetadata.ItemCount} videos in this playlist",
+                Duration = 3000
+            });
+        }
+        catch (Exception ex)
+        {
+            ValidationError = $"Error validating playlist: {ex.Message}";
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Error,
+                Summary = "Error",
+                Detail = ValidationError,
+                Duration = 4000
+            });
+        }
+        finally
+        {
+            IsValidating = false;
+        }
+    }
+
+    private async Task ExecuteImport()
+    {
+        string targetPlaylistId = TargetPlaylistId;
+
+        // Create new playlist if needed and not already in a playlist context
+        if (!string.IsNullOrEmpty(TargetPlaylistId))
+        {
+            // Already in a playlist context, just import
+            CreateNewPlaylist = false;
+        }
+        else if (CreateNewPlaylist)
+        {
+            // Need to create a new playlist
+            try
+            {
+                ImportProgress = 10;
+                ImportStatus = "Creating new playlist...";
+
+                var playlistName = string.IsNullOrWhiteSpace(NewPlaylistName) 
+                    ? PlaylistMetadata!.Title 
+                    : NewPlaylistName;
+
+                var createRequest = new CreatePlaylistRequest
+                {
+                    Title = playlistName,
+                    Description = PlaylistMetadata?.Description ?? string.Empty,
+                    PlaylistId = PlaylistMetadata?.PlaylistId
+                };
+
+                var newPlaylist = await PlaylistService.CreatePlaylistAsync(createRequest);
+                targetPlaylistId = newPlaylist.Id;
+            }
+            catch (Exception ex)
+            {
+                NotificationService.Notify(new NotificationMessage
+                {
+                    Severity = NotificationSeverity.Error,
+                    Summary = "Playlist Creation Failed",
+                    Detail = $"Error creating playlist: {ex.Message}",
+                    Duration = 5000
+                });
+                return;
+            }
+        }
+
+        if (string.IsNullOrEmpty(PlaylistUrl) || string.IsNullOrEmpty(targetPlaylistId))
+        {
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Error,
+                Summary = "Error",
+                Detail = "Playlist URL and target playlist ID are required"
+            });
+            return;
+        }
+
+        try
+        {
+            IsImporting = true;
+            ImportProgress = CreateNewPlaylist ? 20 : 10;
+            ImportStatus = "Importing videos...";
+
+            var importedVideos = await PlaylistImportService.ImportPlaylistAsync(
+                PlaylistUrl,
+                targetPlaylistId);
+
+            ImportProgress = 100;
+            ImportStatus = $"Successfully imported {importedVideos.Count} videos";
+
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Success,
+                Summary = "Import Complete",
+                Detail = $"Successfully imported {importedVideos.Count} videos from the playlist",
+                Duration = 5000
+            });
+
+            // Close dialog after short delay
+            await Task.Delay(1500);
+            DialogService.Close(new { PlaylistId = targetPlaylistId, Videos = importedVideos });
+        }
+        catch (Exception ex)
+        {
+            ImportProgress = 0;
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Error,
+                Summary = "Import Failed",
+                Detail = $"Error importing playlist: {ex.Message}",
+                Duration = 5000
+            });
+        }
+        finally
+        {
+            IsImporting = false;
+        }
+    }
+
+    private void CancelImport()
+    {
+        DialogService.Close(null);
+    }
+}
+
+<style>
+.import-header h3 {
+    margin-bottom: 0.5rem;
+}
+
+.playlist-preview {
+    padding: 1rem;
+    border-left: 4px solid #007bff;
+}
+
+.form-group small {
+    display: block;
+}
+</style>

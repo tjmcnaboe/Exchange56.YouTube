@@ -1,0 +1,74 @@
+@*Filter Panel*@
+
+<RadzenCard Class="filter-card">
+    <h5>Filter Videos</h5>
+
+    <RadzenRow Gap="1rem" Class="mt-3">
+        <RadzenColumn Size="12" SizeMd="6">
+            <RadzenLabel Text="By Topic" />
+            <RadzenDropDown @bind-Value="SelectedTopic"
+                           Data="@AvailableTopics"
+                           Placeholder="All Topics"
+                           AllowClear="true"
+                           Change="@OnTopicChanged"
+                           Style="width: 100%;" />
+        </RadzenColumn>
+
+        <RadzenColumn Size="12" SizeMd="6">
+            <RadzenLabel Text="Search" />
+            <RadzenTextBox @bind-Value="SearchTerm"
+                          Placeholder="Search by title or notes..."
+                          Change="@OnSearchChanged"
+                          Style="width: 100%;" />
+        </RadzenColumn>
+    </RadzenRow>
+
+    <RadzenRow Gap="1rem" Class="mt-3">
+        <RadzenColumn Size="12" Class="text-end">
+            <RadzenButton Text="Clear All" 
+                         Click="@OnClearFilters"
+                         ButtonStyle="ButtonStyle.Secondary"
+                         Size="ButtonSize.Small" />
+        </RadzenColumn>
+    </RadzenRow>
+</RadzenCard>
+
+@code {
+    [Parameter]
+    public string? SelectedTopic { get; set; }
+
+    [Parameter]
+    public EventCallback<string?> SelectedTopicChanged { get; set; }
+
+    [Parameter]
+    public string? SearchTerm { get; set; }
+
+    [Parameter]
+    public EventCallback<string?> SearchTermChanged { get; set; }
+
+    [Parameter]
+    public List<string> AvailableTopics { get; set; } = new();
+
+    [Parameter]
+    public EventCallback OnFiltersCleared { get; set; }
+
+    private async Task OnTopicChanged(object? value)
+    {
+        await SelectedTopicChanged.InvokeAsync((string?)value);
+    }
+
+    private async Task OnSearchChanged(string? value)
+    {
+        await SearchTermChanged.InvokeAsync(value);
+    }
+
+    private async Task OnClearFilters()
+    {
+        SelectedTopic = null;
+        SearchTerm = null;
+
+        await SelectedTopicChanged.InvokeAsync(null);
+        await SearchTermChanged.InvokeAsync(null);
+        await OnFiltersCleared.InvokeAsync();
+    }
+}

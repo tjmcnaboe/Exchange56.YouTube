@@ -1,0 +1,331 @@
+@using Exchange56.YouTube.Common.DTOs
+@using Exchange56.YouTube.Common.Interfaces
+@inject IPlaylistServiceReadOnly PlaylistService
+@inject NotificationService NotificationService
+@inject DialogService DialogService
+
+<div class="video-player-container">
+    @if (IsLoading)
+    {
+        <RadzenCard Class="text-center p-4">
+            <RadzenProgressBar Value="100" ShowValue="false" />
+            <p>Loading video...</p>
+        </RadzenCard>
+    }
+    else if (!string.IsNullOrEmpty(ErrorMessage))
+    {
+        <RadzenAlert AlertStyle="AlertStyle.Warning" ShowIcon="true" Close="@(() => ErrorMessage = null)">
+            <strong>Error Loading Video:</strong> @ErrorMessage
+        </RadzenAlert>
+    }
+    else if (CurrentVideo != null)
+    {
+        <RadzenRow Gap="1rem" Class="mb-4">
+            <RadzenColumn Size="12" SizeMd="6" SizeLg="5">
+                <div class="player-wrapper">
+                    <iframe 
+                        class="youtube-player"
+                        src="@($"https://www.youtube.com/embed/{CurrentVideo.VideoId}{(AutoPlay ? "?autoplay=1&modestbranding=1" : "?modestbranding=1")}")"
+                        title="YouTube video player"
+                        frameborder="0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        allowfullscreen>
+                    </iframe>
+                </div>
+            </RadzenColumn>
+
+            <RadzenColumn Size="12" SizeMd="6" SizeLg="7">
+                <RadzenCard Class="video-info-card">
+                    <h3>@CurrentVideo.Title</h3>
+                    <p class="video-duration">⏱️ @CurrentVideo.DurationMinutes minutes</p>
+
+                    <div class="rating-section mt-3">
+                        <RadzenLabel Text="Rating:" />
+                        <span class="rating-value">⭐ @CurrentVideo.MyRating / 5</span>
+                    </div>
+
+                    <div class="topics-section mt-3">
+                        <RadzenLabel Text="Topics:" />
+                        <div class="topic-tags">
+                            @foreach (var topic in CurrentVideo.Topics ?? Array.Empty<string>())
+                            {
+                                <RadzenBadge BadgeStyle="BadgeStyle.Light" Class="topic-badge">
+                                    @topic
+                                </RadzenBadge>
+                            }
+                        </div>
+                    </div>
+                </RadzenCard>
+            </RadzenColumn>
+        </RadzenRow>
+
+        @if (!string.IsNullOrEmpty(CurrentVideo.VideoInfo))
+        {
+            <RadzenRow Gap="1rem" Class="mb-4">
+                <RadzenColumn Size="12">
+                    <RadzenCard Class="notes-highlight-card">
+                        <div class="notes-header">
+                            <div class="notes-header-top">
+                                <h4>ℹ️ Video Information</h4>
+                                @if (CurrentVideo.VideoInfo.Length > 200)
+                                {
+                                    <RadzenButton Text="View Full" 
+                                                 Click="@(() => ShowNotesModal())"
+                                                 ButtonStyle="ButtonStyle.Light"
+                                                 Size="ButtonSize.Small"
+                                                 Class="view-full-btn" />
+                                }
+                            </div>
+                        </div>
+                        <div class="notes-content">
+                            <p>@GetNotesPreview(CurrentVideo.VideoInfo)</p>
+                            @if (CurrentVideo.VideoInfo.Length > 200)
+                            {
+                                <p class="notes-preview-indicator">... <em>Click "View Full" to see more</em></p>
+                            }
+                        </div>
+                    </RadzenCard>
+                </RadzenColumn>
+            </RadzenRow>
+        }
+    }
+    else
+    {
+        <RadzenCard>
+            <RadzenAlert AlertStyle="AlertStyle.Info" ShowIcon="true">
+                No video selected. Provide both playlistId and videoId parameters.
+            </RadzenAlert>
+        </RadzenCard>
+    }
+
+    <RadzenDialog @ref="dialog" />
+</div>
+
+@code {
+    [Parameter]
+    public string PlaylistId { get; set; } = string.Empty;
+
+    [Parameter]
+    public string VideoId { get; set; } = string.Empty;
+
+    [Parameter]
+    public bool AutoPlay { get; set; } = false;
+
+    private VideoDto? CurrentVideo;
+    private bool IsLoading = true;
+    private string? ErrorMessage;
+    private RadzenDialog? dialog;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!string.IsNullOrEmpty(PlaylistId) && !string.IsNullOrEmpty(VideoId))
+        {
+            await LoadVideo();
+        }
+        else
+        {
+            IsLoading = false;
+            ErrorMessage = "Both playlistId and videoId are required";
+        }
+    }
+
+    private async Task LoadVideo()
+    {
+        try
+        {
+            IsLoading = true;
+            ErrorMessage = null;
+
+            // Fetch playlist with embedded videos
+            var playlist = await PlaylistService.GetPlaylistAsync(PlaylistId);
+
+            if (playlist != null)
+            {
+                // Find the specific video by VideoId (YouTube video ID)
+                CurrentVideo = playlist.Videos.FirstOrDefault(v => v.VideoId == VideoId);
+
+                if (CurrentVideo == null)
+                {
+                    ErrorMessage = $"Video '{VideoId}' not found in this playlist";
+                }
+            }
+            else
+            {
+                ErrorMessage = "Playlist not found";
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Failed to load video: {ex.Message}";
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Error,
+                Summary = "Error",
+                Detail = ErrorMessage,
+                Duration = 4000
+            });
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    private string GetNotesPreview(string notes)
+    {
+        if (string.IsNullOrEmpty(notes))
+            return string.Empty;
+
+        if (notes.Length <= 200)
+            return notes;
+
+        // Get first 200 characters, but try to break at a line or sentence
+        var preview = notes.Substring(0, 200);
+        var lastNewline = preview.LastIndexOf('\n');
+        var lastPeriod = preview.LastIndexOf('.');
+
+        if (lastNewline > 150)
+            preview = notes.Substring(0, lastNewline);
+        else if (lastPeriod > 150)
+            preview = notes.Substring(0, lastPeriod + 1);
+
+        return preview;
+    }
+
+    private async Task ShowNotesModal()
+    {
+        if (CurrentVideo == null || string.IsNullOrEmpty(CurrentVideo.VideoInfo))
+            return;
+
+        await DialogService.OpenAsync("Video Information", ds =>
+        @<RadzenStack Gap="1rem">
+            <div style="max-height: 500px; overflow-y: auto; padding: 1rem; background-color: #f8f9fa; border-radius: 0.5rem; white-space: pre-wrap; line-height: 1.6;">
+                @CurrentVideo.VideoInfo
+            </div>
+            <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.End" Gap="0.5rem">
+                <RadzenButton Text="Close" Click="() => ds.Close()" ButtonStyle="ButtonStyle.Primary" />
+            </RadzenStack>
+        </RadzenStack>,
+        new DialogOptions { Width = "700px", Height = "auto", Resizable = true, Draggable = true });
+    }
+}
+
+<style>
+.video-player-container {
+    padding: 1rem;
+}
+
+.player-wrapper {
+    position: relative;
+    padding-bottom: 56.25%;
+    height: 0;
+    overflow: hidden;
+    background-color: #000;
+    border-radius: 0.5rem;
+    max-height: 315px;
+}
+
+.youtube-player {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+.video-info-card {
+    padding: 1.5rem;
+}
+
+.video-duration {
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.rating-section, .topics-section {
+    margin-bottom: 1rem;
+}
+
+.rating-value {
+    font-weight: bold;
+    margin-left: 0.5rem;
+}
+
+.topic-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.topic-badge {
+    display: inline-block;
+}
+
+.notes-highlight-card {
+    border-left: 4px solid #667eea;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+}
+
+.notes-header {
+    margin-bottom: 1rem;
+}
+
+.notes-header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+.notes-header h4 {
+    margin: 0;
+    color: #667eea;
+    font-weight: 600;
+    font-size: 1.1rem;
+}
+
+.view-full-btn {
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.notes-content {
+    padding: 1.5rem;
+    background-color: white;
+    border-radius: 0.5rem;
+    border: 1px solid #e9ecef;
+}
+
+.notes-content p {
+    margin: 0;
+    line-height: 1.6;
+    color: #333;
+    font-size: 1rem;
+    white-space: pre-wrap;
+}
+
+.notes-preview-indicator {
+    margin-top: 0.5rem !important;
+    color: #999;
+    font-size: 0.9rem;
+    font-style: italic;
+}
+
+.mb-4 {
+    margin-bottom: 1.5rem;
+}
+
+.mt-3 {
+    margin-top: 1rem;
+}
+
+.p-4 {
+    padding: 1.5rem;
+}
+
+.text-center {
+    text-align: center;
+}
+</style>

@@ -1,0 +1,27 @@
+<Project>
+
+  <!-- Shared properties for all projects -->
+  <PropertyGroup>
+	<Authors>T.J. McNaboe</Authors>
+	<Company>Exchange56</Company>
+	<Copyright>Copyright © $([System.DateTime]::Now.Year) Exchange56</Copyright>
+	<RepositoryUrl>https://github.com/tjmcnaboe/Exchange56.YouTube</RepositoryUrl>
+	<RepositoryType>git</RepositoryType>
+	<PackageLicenseFile>LICENSE</PackageLicenseFile>
+	<PackageReadmeFile>README.md</PackageReadmeFile>
+	<PackageProjectUrl>https://github.com/tjmcnaboe/Exchange56.YouTube</PackageProjectUrl>
+	<PackageTags>youtube;blazor;exchange56</PackageTags>
+  </PropertyGroup>
+
+  <!-- NuGet package generation for class libraries only -->
+  <PropertyGroup Condition="$(MSBuildProjectName.StartsWith('Exchange56.YouTube'))">
+	<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+	<PackageOutputPath>$(MSBuildThisFileDirectory)nupkgs</PackageOutputPath>
+	<!-- Version is set via -p:Version= during CI/CD, defaults to 1.0.0 for local builds -->
+	<Version Condition="'$(Version)' == ''">1.0.0-local</Version>
+	<GenerateDocumentationFile>true</GenerateDocumentationFile>
+	<IncludeSymbols>true</IncludeSymbols>
+	<SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+
+</Project>
