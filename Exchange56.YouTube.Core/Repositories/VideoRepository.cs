@@ -155,6 +155,7 @@ public class VideoRepository : IVideoRepository
             Id = playlistId,
             PlaylistId = playlistId,
             Title = playlistId,
+            PartitionKey = _partitionKeyResolver.ResolvePartitionKey(),
         };
 
         _context.VideoPlaylists.Add(playlist);

@@ -15,9 +15,8 @@ public class VideoPlaylist
     /// <summary>
     /// Cosmos DB partition key value. Initialized to the static partition key "youtubeplaylist".
     /// All playlists share the same partition key, enabling efficient queries and point lookups.
-    /// This is an init-only property — set during construction and immutable thereafter.
     /// </summary>
-    public string PartitionKey { get; init; } = CosmosConstants.PlaylistPartitionKey;
+    public string PartitionKey { get; set; } = CosmosConstants.PlaylistPartitionKey;
 
     /// <summary>
     /// User-friendly name for this playlist

@@ -24,7 +24,7 @@ public static class ServiceCollectionExtensions
         // Configure Cosmos DB settings - load from configuration
         var connectionString = configuration.GetConnectionString("CosmosDb");
         var cosmosSection = configuration.GetSection("CosmosDb");
-        var databaseName = cosmosSection["DatabaseName"] ?? "RedStripes";
+        var databaseName = cosmosSection["DatabaseName"] ?? "YouTubePlaylists";
 
         if (string.IsNullOrEmpty(connectionString))
         {
@@ -81,7 +81,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IPlaylistService, PlaylistService>();
 
         // Register data seeder
-        services.AddScoped<YouTubeDataSeeder>();
+        //services.AddScoped<YouTubeDataSeeder>();
 
         return services;
     }
