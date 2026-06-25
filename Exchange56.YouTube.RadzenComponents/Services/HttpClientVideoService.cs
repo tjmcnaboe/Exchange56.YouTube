@@ -2,7 +2,7 @@ using Exchange56.YouTube.Common.DTOs;
 using Exchange56.YouTube.Common.Interfaces;
 using System.Net.Http.Json;
 
-namespace DemoBlazorWasm.Services;
+namespace Exchange56.YouTube.RadzenComponents.Services;
 
 /// <summary>
 /// HttpClient-based implementation of IVideoServiceReadOnly for WASM applications

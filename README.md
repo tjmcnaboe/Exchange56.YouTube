@@ -100,14 +100,14 @@ From `DemoBlazor/Components/Pages/PlaylistDetails.razor`:
 From `DemoBlazorWasm/Program.cs`:
 
 ```csharp
+using Exchange56.YouTube.RadzenComponents;
+
 var apiBaseUrl = "https://localhost:7163";
-builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(apiBaseUrl) });
-
-builder.Services.AddScoped<IVideoServiceReadOnly, HttpClientVideoService>();
-builder.Services.AddScoped<IPlaylistServiceReadOnly, HttpClientPlaylistService>();
-
+builder.Services.AddRadzenYouTubeServices(apiBaseUrl);
 builder.Services.AddRadzenComponents();
 ```
+
+The `AddRadzenYouTubeServices()` extension (from `Exchange56.YouTube.RadzenComponents`) handles `HttpClient` setup and registers `IVideoServiceReadOnly` / `IPlaylistServiceReadOnly` implementations for WASM.
 
 WASM consumers use the read-only component variants — for example, from `DemoBlazorWasm/Pages/PlaylistDetails.razor`:
 

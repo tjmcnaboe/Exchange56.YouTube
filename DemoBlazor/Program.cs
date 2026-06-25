@@ -18,7 +18,7 @@ builder.Services.AddYouTubePartitionKeyResolver();
 var app = builder.Build();
 
 // Seed the Cosmos database with the curated demo playlist.
-await app.Services.SeedYouTubeDataAsync();
+//await app.Services.SeedYouTubeDataAsync();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
