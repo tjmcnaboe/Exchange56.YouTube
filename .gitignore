@@ -361,3 +361,7 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+/Exchange56.Github.Endpoints/Exchange56.Github.Endpoints.csproj
+/Exchange56.Github.Core/Exchange56.Github.Core.csproj
+/Exchange56.Github.Components/Exchange56.Github.Components.csproj
+/Exchange56.Github.Common/Exchange56.Github.Common.csproj
