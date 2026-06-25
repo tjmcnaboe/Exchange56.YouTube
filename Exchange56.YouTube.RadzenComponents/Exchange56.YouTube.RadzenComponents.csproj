@@ -26,7 +26,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Exchange56.YouTube.Common\Exchange56.YouTube.Common.csproj" />
-    <ProjectReference Include="..\Exchange56.YouTube.Core\Exchange56.YouTube.Core.csproj" />
   </ItemGroup>
 
 </Project>
