@@ -67,7 +67,7 @@ public class PlaylistService : IPlaylistService
             }
 
             var playlistId = Guid.NewGuid().ToString();
-
+            var pK = _partitionKeyResolver.ResolvePartitionKey();
             // Create the new playlist
             // PartitionKey is automatically set to the static constant
             var newPlaylist = new VideoPlaylist
@@ -78,6 +78,7 @@ public class PlaylistService : IPlaylistService
                 PlaylistId = request.PlaylistId ?? string.Empty,
                 CreatedAt = DateTime.UtcNow,
                 LastModified = DateTime.UtcNow,
+                PartitionKey = pK,
                 Videos = new List<RecommendedVideo>()
             };
 
